@@ -1,0 +1,207 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+enum Role {
+  USER
+  ADMIN
+  RIDER
+}
+
+enum OrderStatus {
+  PLACED
+  ACCEPTED
+  PREPARING
+  READY
+  RIDER_ASSIGNED
+  RIDER_ACCEPTED
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  COD
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  phone     String?
+  password  String
+  role      Role     @default(USER)
+  isActive  Boolean  @default(true)
+
+  addresses Address[]
+  orders    Order[]
+  deliveries Delivery[] @relation("RiderDeliveries")
+
+  passwordResetTokens PasswordResetToken[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+}
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String
+  image     String?
+  isActive  Boolean   @default(true)
+
+  products  Product[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Product {
+  id              String   @id @default(cuid())
+  name            String
+  description     String?
+  price           Float
+  image           String?
+  preparationTime Int      @default(15)
+  isAvailable     Boolean  @default(true)
+
+  categoryId      String
+  category        Category @relation(fields: [categoryId], references: [id])
+
+  orderItems      OrderItem[]
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Restaurant {
+  id                    String   @id @default(cuid())
+  name                  String
+  description           String?
+  phone                 String?
+  address               String?
+
+  openingTime           String
+  closingTime           String
+
+  isOpen                Boolean  @default(true)
+
+  deliveryCharge        Float    @default(0)
+  minimumOrder          Float    @default(0)
+
+  estimatedDeliveryTime String   @default("30-45 minutes")
+
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model Address {
+  id           String   @id @default(cuid())
+
+  userId       String
+
+  name         String
+  phone        String
+
+  addressLine  String
+  city         String
+  pincode      String
+  landmark     String?
+
+  latitude     Float?
+  longitude    Float?
+
+  user         User     @relation(fields: [userId], references: [id])
+  orders       Order[]
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Order {
+  id             String        @id @default(cuid())
+
+  userId         String
+  addressId      String
+
+  subtotal       Float
+  deliveryCharge Float
+  totalAmount    Float
+
+  paymentMethod  PaymentMethod @default(COD)
+  paymentStatus  PaymentStatus @default(PENDING)
+
+  status         OrderStatus   @default(PLACED)
+
+  acceptedAt     DateTime?
+  preparedAt     DateTime?
+  pickedUpAt     DateTime?
+  deliveredAt    DateTime?
+
+  user           User          @relation(fields: [userId], references: [id])
+  address        Address       @relation(fields: [addressId], references: [id])
+
+  items    OrderItem[]
+  delivery Delivery?
+  
+
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model OrderItem {
+  id        String @id @default(cuid())
+
+  orderId   String
+  productId String
+
+  quantity  Int
+  price     Float
+
+  order     Order   @relation(fields: [orderId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model Delivery {
+  id            String      @id @default(cuid())
+
+  orderId       String      @unique
+  riderId       String
+
+  status        OrderStatus @default(RIDER_ASSIGNED)
+
+  assignedAt    DateTime?
+  acceptedAt    DateTime?
+  pickedUpAt    DateTime?
+  deliveredAt   DateTime?
+
+  cashCollected Boolean     @default(false)
+
+  order         Order       @relation(fields: [orderId], references: [id])
+  rider         User        @relation("RiderDeliveries", fields: [riderId], references: [id])
+
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
