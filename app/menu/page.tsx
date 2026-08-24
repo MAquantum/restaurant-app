@@ -24,6 +24,7 @@ import { useCart } from "@/context/CartContext";
 
 
 import {
+  Suspense,
   useEffect,
   useMemo,
   useState,
@@ -1145,7 +1146,7 @@ function CartDrawer({
  * Page
  * ---------------------------------------------------------------------- */
 
-export default function MenuPage() {
+function MenuPageContent() {
   async function handleLogout() {
     try {
       await fetch("/api/auth/logout", {
@@ -1468,5 +1469,21 @@ const categoryFromUrl = searchParams.get("category");
   subtotal={subtotal}
 />
     </main>
+  );
+}
+
+export default function MenuPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-[#FBF6EC]">
+          <div className="text-sm text-[#4A4038]">
+            Loading menu...
+          </div>
+        </main>
+      }
+    >
+      <MenuPageContent />
+    </Suspense>
   );
 }

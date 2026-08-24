@@ -1,10 +1,10 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 
-export default function ResetPasswordPage() {
+function ResetPasswordPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -203,3 +203,19 @@ export default function ResetPasswordPage() {
     </main>
   );
 }
+
+export default function ResetPasswordPage() {
+    return (
+      <Suspense
+        fallback={
+          <main className="flex min-h-screen items-center justify-center">
+            <div className="text-sm">
+              Loading...
+            </div>
+          </main>
+        }
+      >
+        <ResetPasswordPageContent />
+      </Suspense>
+    );
+  }
