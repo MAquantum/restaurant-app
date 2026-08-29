@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type OrderStatus =
@@ -118,6 +118,8 @@ function formatDate(date: string) {
 
 export default function AdminPage() {
   const [orders, setOrders] = useState<Order[]>([]);
+  const [newOrderAlert, setNewOrderAlert] = useState(false);
+const previousOrderCount = useRef<number | null>(null);
   const [statistics, setStatistics] =
     useState<Statistics | null>(null);
     const router = useRouter();
@@ -287,8 +289,32 @@ const [assigningRider, setAssigningRider] =
           );
         }
 
-        setOrders(data.orders);
-        setStatistics(data.statistics);
+        const newOrders = data.orders;
+
+if (
+  previousOrderCount.current !== null &&
+  newOrders.length > previousOrderCount.current
+) {
+  setNewOrderAlert(true);
+
+  setTimeout(() => {
+    setNewOrderAlert(false);
+  }, 5000);
+
+  try {
+    const audio = new Audio("/notification.mp3");
+    audio.play().catch(() => {
+      // Browser may block autoplay.
+    });
+  } catch {
+    // Ignore audio errors.
+  }
+}
+
+previousOrderCount.current = newOrders.length;
+
+setOrders(newOrders);
+setStatistics(data.statistics);
       } catch (error) {
         console.error(
           "Admin dashboard error:",
@@ -307,6 +333,12 @@ const [assigningRider, setAssigningRider] =
 
     loadDashboard();
     loadRiders();
+
+    const interval = setInterval(() => {
+      loadDashboard();
+    }, 5000);
+
+    return () => clearInterval(interval);
   }, []);
 
   async function handleLogout() {
@@ -376,6 +408,33 @@ const [assigningRider, setAssigningRider] =
 
   return (
     <main className="min-h-screen bg-[#FBF6EC] text-[#201A16]">
+      {newOrderAlert && (
+  <div className="fixed right-4 top-20 z-[100] w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-[#A6402A]/20 bg-white p-4 shadow-xl">
+    <div className="flex items-start gap-3">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#A6402A] text-xl text-white">
+        🔔
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold">
+          New order received!
+        </p>
+        <p className="mt-1 text-sm text-[#4A4038]">
+          A new customer order has been placed.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setNewOrderAlert(false)}
+        className="text-lg text-[#4A4038] hover:text-[#201A16]"
+        aria-label="Close notification"
+      >
+        ×
+      </button>
+    </div>
+  </div>
+)}
 
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-[#201A16]/8 bg-[#FBF6EC]/95 backdrop-blur-md">

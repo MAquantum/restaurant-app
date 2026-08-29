@@ -82,27 +82,27 @@ const restaurantStatus = {
 const reviews: Review[] = [
   {
     id: "1",
-    name: "Rahul Mehta",
+    name: "Mohd Amaan",
     quote:
       "Absolutely loved the food. The burger was fresh and delivery was surprisingly fast.",
     rating: 5,
-    avatar: "https://i.pravatar.cc/150?img=12",
+    avatar: "https://res.cloudinary.com/exg7tsed/image/upload/f_auto,q_auto/WhatsApp_Image_2026-08-30_at_2.40.41_AM",
   },
   {
     id: "2",
-    name: "Sana Iqbal",
+    name: "Taimiyah",
     quote:
-      "The biryani tastes homemade. Generous portions and everything arrives hot.",
+      "The grilled Chicken tastes Amazing. Everything arrives hot.",
     rating: 5,
-    avatar: "https://i.pravatar.cc/150?img=47",
+    avatar: "https://res.cloudinary.com/exg7tsed/image/upload/f_auto,q_auto/WhatsApp_Image_2026-08-30_at_2.45.04_AM",
   },
   {
     id: "3",
-    name: "Arjun Verma",
+    name: "Sharique",
     quote:
       "My go-to for late-night orders. Consistent quality every single time.",
     rating: 4,
-    avatar: "https://i.pravatar.cc/150?img=33",
+    avatar: "https://res.cloudinary.com/exg7tsed/image/upload/f_auto,q_auto/WhatsApp_Image_2026-08-30_at_2.47.28_AM",
   },
 ];
 

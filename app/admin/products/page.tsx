@@ -358,12 +358,21 @@ export default function AdminProductsPage() {
             </h1>
           </div>
 
-          <button
-            onClick={openAddForm}
-            className="w-full rounded-xl bg-[#201A16] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#A6402A] sm:w-auto"
-          >
-            + Add Dish
-          </button>
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+  <Link
+    href="/admin/categories"
+    className="w-full rounded-xl bg-[#201A16] px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#A6402A] sm:w-auto"
+  >
+    Manage Categories
+  </Link>
+
+  <button
+    onClick={openAddForm}
+    className="w-full rounded-xl bg-[#201A16] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#A6402A] sm:w-auto"
+  >
+    + Add Dish
+  </button>
+</div>
 
         </div>
       </header>

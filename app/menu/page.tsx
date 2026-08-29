@@ -54,19 +54,12 @@ const body = Inter({
  * Types
  * ---------------------------------------------------------------------- */
 
-type CategoryId =
-  | "All"
-  | "Pizza"
-  | "Burgers"
-  | "Biryani"
-  | "Chinese"
-  | "Drinks"
-  | "Desserts";
+type CategoryId = string;
 
 type FoodItem = {
   id: string;
   name: string;
-  category: Exclude<CategoryId, "All">;
+  category: string;
   description: string;
   price: number;
   image: string;
@@ -83,7 +76,7 @@ type SortOption = "recommended" | "price-asc" | "price-desc" | "rating";
  * Sample data — swap for Prisma/PostgreSQL data later.
  * ---------------------------------------------------------------------- */
 
-const categoryIcons: Record<Exclude<CategoryId, "All">, IconName> = {
+const categoryIcons: Record<string, IconName> = {
   Pizza: "pizza",
   Burgers: "burger",
   Biryani: "bowl",
@@ -1200,8 +1193,7 @@ const categoryFromUrl = searchParams.get("category");
           productsData.products.map((product: any) => ({
             id: product.id,
             name: product.name,
-            category:
-              product.category.name as Exclude<CategoryId, "All">,
+            category: product.category.name,
             description: product.description ?? "",
             price: product.price,
             image: product.image ?? "",
@@ -1213,13 +1205,12 @@ const categoryFromUrl = searchParams.get("category");
   
         const databaseCategories = categoriesData.categories.map(
           (category: { name: string }) => {
-            const categoryId =
-              category.name as Exclude<CategoryId, "All">;
-  
-            return {
-              id: categoryId,
-              icon: categoryIcons[categoryId],
-            };
+            const categoryId = category.name;
+
+return {
+  id: categoryId,
+  icon: categoryIcons[categoryId] || "sparkle",
+};
           }
         );
   

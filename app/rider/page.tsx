@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type DeliveryStatus =
@@ -94,6 +94,12 @@ export default function RiderPage() {
 
   const [updatingId, setUpdatingId] =
     useState<string | null>(null);
+    const [newDeliveryAlert, setNewDeliveryAlert] =
+  useState(false);
+
+const previousDeliveryIds = useRef<Set<string> | null>(
+  null
+);
     useEffect(() => {
         async function checkRider() {
           try {
@@ -120,14 +126,23 @@ export default function RiderPage() {
         checkRider();
       }, [router]);
 
-  useEffect(() => {
-    loadDeliveries();
-  }, []);
+      useEffect(() => {
+        loadDeliveries(true);
+      
+        const interval = setInterval(() => {
+          loadDeliveries(false);
+        }, 5000);
+      
+        return () => clearInterval(interval);
+      }, []);
 
-  async function loadDeliveries() {
-    try {
-      setLoading(true);
-      setError("");
+      async function loadDeliveries(showLoading = false) {
+        try {
+          if (showLoading) {
+            setLoading(true);
+          }
+      
+          setError("");
 
       const response = await fetch(
         "/api/rider/deliveries",
@@ -155,7 +170,39 @@ export default function RiderPage() {
         );
       }
 
-      setDeliveries(data.deliveries);
+      const newDeliveries: Delivery[] =
+  data.deliveries;
+
+if (previousDeliveryIds.current !== null) {
+  const hasNewDelivery = newDeliveries.some(
+    (delivery) =>
+      !previousDeliveryIds.current!.has(delivery.id) &&
+      delivery.status === "RIDER_ASSIGNED"
+  );
+
+  if (hasNewDelivery) {
+    setNewDeliveryAlert(true);
+
+    setTimeout(() => {
+      setNewDeliveryAlert(false);
+    }, 5000);
+
+    try {
+      const audio = new Audio("/notification.mp3");
+      audio.play().catch(() => {
+        // Browser may block autoplay.
+      });
+    } catch {
+      // Ignore audio errors.
+    }
+  }
+}
+
+previousDeliveryIds.current = new Set(
+  newDeliveries.map((delivery) => delivery.id)
+);
+
+setDeliveries(newDeliveries);
     } catch (error) {
       console.error(
         "Rider dashboard error:",
@@ -251,6 +298,7 @@ export default function RiderPage() {
   if (loading) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#FBF6EC]">
+        
         <div className="text-center">
 
           <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#201A16]/10 border-t-[#A6402A]" />
@@ -283,7 +331,7 @@ export default function RiderPage() {
           </p>
 
           <button
-            onClick={loadDeliveries}
+            onClick={() => loadDeliveries(false)}
             className="mt-5 rounded-full bg-[#201A16] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#A6402A]"
           >
             Try Again
@@ -297,6 +345,34 @@ export default function RiderPage() {
 
   return (
     <main className="min-h-screen bg-[#FBF6EC] text-[#201A16]">
+      {newDeliveryAlert && (
+  <div className="fixed right-4 top-20 z-[100] w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-[#A6402A]/20 bg-white p-4 shadow-xl">
+    <div className="flex items-start gap-3">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#A6402A] text-xl text-white">
+        🔔
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold">
+          New delivery assigned!
+        </p>
+
+        <p className="mt-1 text-sm text-[#4A4038]">
+          You have a new order waiting for you.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setNewDeliveryAlert(false)}
+        className="text-lg text-[#4A4038] hover:text-[#201A16]"
+        aria-label="Close notification"
+      >
+        ×
+      </button>
+    </div>
+  </div>
+)}
 
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-[#201A16]/8 bg-[#FBF6EC]/95 backdrop-blur-md">
