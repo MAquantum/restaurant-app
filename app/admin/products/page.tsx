@@ -13,6 +13,7 @@ type Product = {
   name: string;
   description: string | null;
   price: number;
+  servingSize: string | null;
   image: string | null;
   preparationTime: number;
   isAvailable: boolean;
@@ -24,6 +25,7 @@ type ProductForm = {
   name: string;
   description: string;
   price: string;
+  servingSize: string;
   image: string;
   preparationTime: string;
   categoryId: string;
@@ -34,6 +36,7 @@ const emptyForm: ProductForm = {
   name: "",
   description: "",
   price: "",
+  servingSize: "",
   image: "",
   preparationTime: "15",
   categoryId: "",
@@ -140,6 +143,7 @@ export default function AdminProductsPage() {
       name: product.name,
       description: product.description || "",
       price: String(product.price),
+      servingSize: product.servingSize || "",
       image: product.image || "",
       preparationTime: String(product.preparationTime),
       categoryId: product.categoryId,
@@ -185,6 +189,7 @@ export default function AdminProductsPage() {
         name: form.name,
         description: form.description,
         price: Number(form.price),
+        servingSize: form.servingSize,
         image: form.image,
         preparationTime: Number(form.preparationTime),
         categoryId: form.categoryId,
@@ -669,6 +674,20 @@ export default function AdminProductsPage() {
                     className="w-full rounded-xl border border-[#201A16]/10 bg-white px-4 py-3 outline-none focus:border-[#A6402A]"
                   />
                 </div>
+                <div>
+  <label className="mb-2 block text-sm font-medium text-[#3B302A]">
+    Serving / Quantity
+  </label>
+  <input
+    type="text"
+    value={form.servingSize}
+    onChange={(event) =>
+      setForm({ ...form, servingSize: event.target.value })
+    }
+    placeholder="Half, Full, 5 Pieces, 300 ml"
+    className="w-full rounded-xl border border-[#D8CEC6] bg-white px-4 py-3 text-sm outline-none transition focus:border-[#A6402A]"
+  />
+</div>
 
                 <div>
                   <label className="mb-2 block text-sm font-semibold">

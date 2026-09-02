@@ -83,6 +83,7 @@ model Product {
   name            String
   description     String?
   price           Float
+  servingSize     String?
   image           String?
   preparationTime Int      @default(15)
   isAvailable     Boolean  @default(true)

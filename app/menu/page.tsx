@@ -62,6 +62,7 @@ type FoodItem = {
   category: string;
   description: string;
   price: number;
+  servingSize: string | null;
   image: string;
   rating: number;
   isVeg: boolean;
@@ -321,7 +322,13 @@ function Icon({
  * Small shared bits
  * ---------------------------------------------------------------------- */
 
-function TicketPrice({ price }: { price: number }) {
+function TicketPrice({
+  price,
+  servingSize,
+}: {
+  price: number;
+  servingSize: string | null;
+}) {
   return (
     <div
       className="relative flex items-center justify-center bg-[#A6402A] px-3 pt-1.5 pb-3 text-sm font-semibold text-[#FBF6EC]"
@@ -331,6 +338,7 @@ function TicketPrice({ price }: { price: number }) {
       }}
     >
       ₹{price}
+      {servingSize && ` · ${servingSize}`}
     </div>
   );
 }
@@ -767,7 +775,10 @@ function FoodCard({
         </button>
 
         <div className="absolute bottom-0 right-4 translate-y-1/3">
-          <TicketPrice price={item.price} />
+        <TicketPrice
+  price={item.price}
+  servingSize={item.servingSize}
+/>
         </div>
       </div>
 
@@ -1068,8 +1079,8 @@ function CartDrawer({
                     </div>
 
                     <p className="mt-0.5 text-sm text-[#4A4038]">
-                      ₹{item.price}
-                    </p>
+  ₹{item.price}
+</p>
 
                     <div className="mt-2 flex w-fit items-center gap-3 rounded-full border border-[#201A16]/10 px-1 py-1">
                       <button
@@ -1196,6 +1207,7 @@ const categoryFromUrl = searchParams.get("category");
             category: product.category.name,
             description: product.description ?? "",
             price: product.price,
+            servingSize: product.servingSize,
             image: product.image ?? "",
             rating: 4.8,
             isVeg: false,
@@ -1289,6 +1301,7 @@ return {
       name: item.name,
       price: item.price,
       image: item.image,
+      servingSize: item.servingSize,
       preparationTime: 15,
     });
   };

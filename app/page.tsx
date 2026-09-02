@@ -48,6 +48,7 @@ type FoodItem = {
   name: string;
   description: string;
   price: number;
+  servingSize: string | null;
   image: string;
   rating: number;
   isVeg: boolean;
@@ -840,6 +841,7 @@ function FoodCard({ item }: { item: FoodItem }) {
       name: item.name,
       price: item.price,
       image: item.image,
+      servingSize: item.servingSize,
       preparationTime: 15,
     })
   }
@@ -1223,6 +1225,7 @@ useEffect(() => {
             name: product.name,
             description: product.description ?? "",
             price: product.price,
+            servingSize: product.servingSize,
             image: product.image ?? "",
             rating: 4.8,
             isVeg: false,

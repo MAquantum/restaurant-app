@@ -100,6 +100,7 @@ export async function POST(request: Request) {
           name: name.trim(),
           description: description?.trim() || null,
           price: Number(price),
+          servingSize: body.servingSize?.trim() || null,
           image: image?.trim() || null,
           preparationTime:
             preparationTime !== undefined

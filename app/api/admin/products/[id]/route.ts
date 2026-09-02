@@ -78,6 +78,9 @@ export async function PATCH(
         ...(body.price !== undefined && {
           price: Number(body.price),
         }),
+        ...(body.servingSize !== undefined && {
+          servingSize: body.servingSize?.trim() || null,
+        }),
 
         ...(body.image !== undefined && {
           image: body.image?.trim() || null,

@@ -16,6 +16,7 @@ export type CartItem = {
   price: number;
   image: string | null;
   quantity: number;
+  servingSize: string | null;
   preparationTime: number;
 };
 
