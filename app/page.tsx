@@ -332,7 +332,13 @@ function Icon({
 
 /** Signature element: a receipt/ticket-style tag with a torn bottom edge,
  * used for prices — a nod to a kitchen order ticket. */
-function TicketPrice({ price }: { price: number }) {
+function TicketPrice({
+  price,
+  servingSize,
+}: {
+  price: number;
+  servingSize: string | null;
+}) {
   return (
     <div
       className="relative flex items-center justify-center bg-[#A6402A] px-3 pt-1.5 pb-3 text-sm font-semibold text-[#FBF6EC]"
@@ -342,6 +348,7 @@ function TicketPrice({ price }: { price: number }) {
       }}
     >
       ₹{price}
+      {servingSize && ` · ${servingSize}`}
     </div>
   );
 }
@@ -802,7 +809,10 @@ function FoodCard({ item }: { item: FoodItem }) {
         </button>
 
         <div className="absolute bottom-0 right-4 translate-y-1/3">
-          <TicketPrice price={item.price} />
+        <TicketPrice
+  price={item.price}
+  servingSize={item.servingSize}
+/>
         </div>
       </div>
 
