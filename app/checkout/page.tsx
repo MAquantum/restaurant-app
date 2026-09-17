@@ -9,7 +9,7 @@ export default function CheckoutPage() {
 
   const [paymentMethod, setPaymentMethod] = useState("COD");
 
-  const deliveryCharge = subtotal >= 499 ? 0 : 40;
+  const deliveryCharge = subtotal >= 200 ? 0 : 15;
   const total = subtotal + deliveryCharge;
 
   if (items.length === 0) {
@@ -287,7 +287,7 @@ export default function CheckoutPage() {
 
               {deliveryCharge > 0 && (
                 <p className="text-xs leading-relaxed text-[#4A4038]">
-                  Free delivery on orders above ₹499.
+                  Free delivery on orders above ₹200.
                 </p>
               )}
 

@@ -581,6 +581,8 @@ function Header({
         </nav>
       </div>
     </header>
+    
+    
   );
 }
 
@@ -731,22 +733,32 @@ function FoodCard({
   isWishlisted,
   onToggleWishlist,
   onAddToCart,
+  restaurantOpen,
 }: {
   item: FoodItem;
   isWishlisted: boolean;
   onToggleWishlist: (id: string) => void;
   onAddToCart: (item: FoodItem) => void;
+  restaurantOpen: boolean;
 }) {
   const [justAdded, setJustAdded] = useState(false);
 
   const handleAdd = () => {
+    if (!restaurantOpen) return;
+
     onAddToCart(item);
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1200);
   };
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-3xl border border-[#201A16]/8 bg-white transition-shadow hover:shadow-[0_25px_50px_-30px_rgba(32,26,22,0.45)]">
+    <article
+      className={`group flex flex-col overflow-hidden rounded-3xl border border-[#201A16]/8 bg-white transition-shadow ${
+        restaurantOpen
+          ? "hover:shadow-[0_25px_50px_-30px_rgba(32,26,22,0.45)]"
+          : "opacity-60 grayscale-[20%]"
+      }`}
+    >
       <div className="relative aspect-[4/3] overflow-hidden">
         <img
           src={item.image}
@@ -761,52 +773,77 @@ function FoodCard({
         )}
 
         <button
+          disabled={!restaurantOpen}
           aria-label={
-            isWishlisted ? `Remove ${item.name} from wishlist` : `Add ${item.name} to wishlist`
+            isWishlisted
+              ? `Remove ${item.name} from wishlist`
+              : `Add ${item.name} to wishlist`
           }
           aria-pressed={isWishlisted}
           onClick={() => onToggleWishlist(item.id)}
-          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#FBF6EC]/95 text-[#201A16] transition-transform hover:scale-110 active:scale-95"
+          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#FBF6EC]/95 text-[#201A16] transition-transform hover:scale-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Icon
             name={isWishlisted ? "heart-filled" : "heart"}
-            className={`h-4 w-4 transition-colors ${isWishlisted ? "text-[#A6402A]" : ""}`}
+            className={`h-4 w-4 transition-colors ${
+              isWishlisted ? "text-[#A6402A]" : ""
+            }`}
           />
         </button>
 
         <div className="absolute bottom-0 right-4 translate-y-1/3">
-        <TicketPrice
-  price={item.price}
-  servingSize={item.servingSize}
-/>
+          <TicketPrice
+            price={item.price}
+            servingSize={item.servingSize}
+          />
         </div>
+
+        {!restaurantOpen && (
+          <div className="absolute inset-0 flex items-center justify-center bg-white/45">
+            <span className="rounded-full bg-[#201A16]/90 px-4 py-2 text-xs font-semibold text-white shadow-lg">
+              Currently Closed
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-5 pt-4">
         <div className="flex items-center gap-2">
           <VegIndicator isVeg={item.isVeg} />
+
           <h3 className="font-[family-name:var(--font-display)] text-lg font-medium text-[#201A16]">
             {item.name}
           </h3>
         </div>
 
-        <p className="text-sm leading-relaxed text-[#4A4038]">{item.description}</p>
+        <p className="text-sm leading-relaxed text-[#4A4038]">
+          {item.description}
+        </p>
 
         <div className="mt-auto flex items-center justify-between pt-3">
           <span className="inline-flex items-center gap-1 text-[#D8A13A]">
             <Icon name="star" className="h-3.5 w-3.5" />
-            <span className="text-sm font-semibold text-[#201A16]">{item.rating}</span>
+            <span className="text-sm font-semibold text-[#201A16]">
+              {item.rating}
+            </span>
           </span>
 
           <button
             onClick={handleAdd}
+            disabled={!restaurantOpen}
             className={`rounded-full px-4 py-2 text-xs font-semibold transition-all ${
-              justAdded
-                ? "bg-[#5C6B4C] text-[#FBF6EC]"
-                : "bg-[#201A16] text-[#FBF6EC] hover:bg-[#A6402A]"
+              !restaurantOpen
+                ? "cursor-not-allowed bg-gray-200 text-gray-400"
+                : justAdded
+                  ? "bg-[#5C6B4C] text-[#FBF6EC]"
+                  : "bg-[#201A16] text-[#FBF6EC] hover:bg-[#A6402A]"
             }`}
           >
-            {justAdded ? "Added ✓" : "+ Add"}
+            {!restaurantOpen
+              ? "Closed"
+              : justAdded
+                ? "Added ✓"
+                : "+ Add"}
           </button>
         </div>
       </div>
@@ -1182,6 +1219,8 @@ function MenuPageContent() {
   const [foodItems, setFoodItems] = useState<FoodItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [restaurantOpen, setRestaurantOpen] = useState(true);
+const [restaurantLoading, setRestaurantLoading] = useState(true);
   const searchParams = useSearchParams();
 const categoryFromUrl = searchParams.get("category");
   useEffect(() => {
@@ -1279,6 +1318,27 @@ return {
       setSelectedCategory(matchingCategory.id);
     }
   }, [categoryFromUrl, categories]);
+  useEffect(() => {
+    async function loadRestaurantStatus() {
+      try {
+        const response = await fetch("/api/restaurant", {
+          cache: "no-store",
+        });
+  
+        const data = await response.json();
+  
+        if (response.ok) {
+          setRestaurantOpen(data.isOpen);
+        }
+      } catch (error) {
+        console.error("Failed to load restaurant status:", error);
+      } finally {
+        setRestaurantLoading(false);
+      }
+    }
+  
+    loadRestaurantStatus();
+  }, []);
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortOption, setSortOption] = useState<SortOption>("recommended");
@@ -1296,6 +1356,9 @@ return {
   const [cartOpen, setCartOpen] = useState(false);
   
   const addToCart = (item: FoodItem) => {
+    if (!restaurantOpen) {
+      return;
+    }
     addCartItem({
       id: item.id,
       name: item.name,
@@ -1406,9 +1469,29 @@ return {
   user={user}
   authLoading={authLoading}
   onLogout={handleLogout}
-/>
-
-      <MenuHero />
+  />
+  
+        {!restaurantLoading && !restaurantOpen && (
+          <div className="mx-auto max-w-7xl px-5 pt-6 sm:px-8">
+            <div className="flex items-center gap-4 rounded-2xl border border-gray-200 bg-gray-100 px-5 py-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-200 text-gray-500">
+                ×
+              </div>
+  
+              <div>
+                <p className="font-semibold text-gray-600">
+                  Restaurant is currently closed
+                </p>
+  
+                <p className="mt-0.5 text-sm text-gray-500">
+                  We are not accepting orders right now. Please check back later.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+  
+        <MenuHero />
 
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -1441,6 +1524,7 @@ return {
                 isWishlisted={wishlist.has(item.id)}
                 onToggleWishlist={toggleWishlist}
                 onAddToCart={addToCart}
+                restaurantOpen={restaurantOpen}
               />
             ))
           )}

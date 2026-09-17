@@ -129,6 +129,55 @@ const previousOrderCount = useRef<number | null>(null);
   const [riders, setRiders] = useState<Rider[]>([]);
 const [assigningOrderId, setAssigningOrderId] =
   useState<string | null>(null);
+  const [restaurantOpen, setRestaurantOpen] = useState(true);
+const [restaurantLoading, setRestaurantLoading] = useState(true);
+const [restaurantUpdating, setRestaurantUpdating] = useState(false);
+async function loadRestaurantStatus() {
+  try {
+    const response = await fetch("/api/restaurant", {
+      cache: "no-store",
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      setRestaurantOpen(data.isOpen);
+    }
+  } catch (error) {
+    console.error("Failed to load restaurant status:", error);
+  } finally {
+    setRestaurantLoading(false);
+  }
+}
+async function toggleRestaurant() {
+  try {
+    setRestaurantUpdating(true);
+
+    const response = await fetch("/api/restaurant", {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        isOpen: !restaurantOpen,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      alert(data.error || "Failed to update restaurant status");
+      return;
+    }
+
+    setRestaurantOpen(data.isOpen);
+  } catch (error) {
+    console.error("Failed to update restaurant status:", error);
+    alert("Failed to update restaurant status");
+  } finally {
+    setRestaurantUpdating(false);
+  }
+}
 const [selectedRiderId, setSelectedRiderId] =
   useState("");
 const [assigningRider, setAssigningRider] =
@@ -263,6 +312,9 @@ const [assigningRider, setAssigningRider] =
   
     checkAdmin();
   }, [router]);
+  useEffect(() => {
+    loadRestaurantStatus();
+  }, []);
 
   useEffect(() => {
     async function loadDashboard() {
@@ -496,6 +548,64 @@ setStatistics(data.statistics);
         </div>
 
       </header>
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+  <div
+    className={`flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center sm:justify-between ${
+      restaurantOpen
+        ? "border-green-200 bg-green-50"
+        : "border-gray-200 bg-gray-100"
+    }`}
+  >
+    <div className="flex items-center gap-4">
+      <div
+        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-xl ${
+          restaurantOpen
+            ? "bg-green-100 text-green-700"
+            : "bg-gray-200 text-gray-500"
+        }`}
+      >
+        {restaurantOpen ? "✓" : "×"}
+      </div>
+
+      <div>
+        <p className="text-sm font-medium text-[#4A4038]">
+          Restaurant Status
+        </p>
+
+        <p
+          className={`text-lg font-semibold ${
+            restaurantOpen
+              ? "text-green-700"
+              : "text-gray-500"
+          }`}
+        >
+          {restaurantLoading
+            ? "Checking..."
+            : restaurantOpen
+            ? "Open — Accepting Orders"
+            : "Closed — Orders Disabled"}
+        </p>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      onClick={toggleRestaurant}
+      disabled={restaurantLoading || restaurantUpdating}
+      className={`rounded-full px-5 py-2.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50 ${
+        restaurantOpen
+          ? "bg-[#A6402A] hover:bg-[#8F3523]"
+          : "bg-[#201A16] hover:bg-[#A6402A]"
+      }`}
+    >
+      {restaurantUpdating
+        ? "Updating..."
+        : restaurantOpen
+        ? "Close Restaurant"
+        : "Open Restaurant"}
+    </button>
+  </div>
+</div>
 
       {/* Main */}
       <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">

@@ -27,6 +27,7 @@ const display = Fraunces({
   variable: "--font-display",
 });
 
+
 const body = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -70,12 +71,6 @@ type FeatureItem = {
   icon: "leaf" | "truck" | "cash" | "shield";
 };
 
-const restaurantStatus = {
-  isOpen: true,
-  hours: "10:00 AM – 11:00 PM",
-  deliveryTime: "30–45 min delivery",
-  paymentNote: "Cash on Delivery",
-};
 
 
 
@@ -603,6 +598,8 @@ function Navbar() {
         </div>
       )}
     </header>
+    
+    
   );
 }
 
@@ -685,7 +682,16 @@ function Hero() {
  * Restaurant status strip
  * ---------------------------------------------------------------------- */
 
-function RestaurantStatusBar() {
+function RestaurantStatusBar({
+  restaurantStatus,
+}: {
+  restaurantStatus: {
+    isOpen: boolean;
+    hours: string;
+    deliveryTime: string;
+    paymentNote: string;
+  };
+}) {
   const items = [
     {
       icon: "clock" as const,
@@ -779,17 +785,36 @@ function Categories({ categories }: { categories: Category[] }) {
  * Popular dishes
  * ---------------------------------------------------------------------- */
 
-function FoodCard({ item }: { item: FoodItem }) {
+function FoodCard({
+  item,
+  restaurantOpen,
+}: {
+  item: FoodItem;
+  restaurantOpen: boolean;
+}) {
   const [favourited, setFavourited] = useState(false);
   const { addToCart } = useCart();
   return (
-    <article className="group flex flex-col overflow-hidden rounded-3xl border border-[#201A16]/8 bg-white transition-shadow hover:shadow-[0_25px_50px_-30px_rgba(32,26,22,0.45)]">
+    <article
+  className={`group relative flex flex-col overflow-hidden rounded-3xl border border-[#201A16]/8 bg-white transition-all ${
+    restaurantOpen
+  ? "hover:shadow-[0_25px_50px_-30px_rgba(32,26,22,0.45)]"
+  : "opacity-60"
+  }`}
+>
       <div className="relative aspect-[4/3] overflow-hidden">
         <img
           src={item.image}
           alt={item.name}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
+        {!restaurantOpen && (
+  <div className="absolute inset-0 flex items-center justify-center bg-black/35">
+    <span className="rounded-full bg-[#FBF6EC] px-4 py-2 text-sm font-semibold text-[#201A16] shadow-lg">
+      Currently Closed
+    </span>
+  </div>
+)}
 
         {item.tag && (
           <span className="absolute left-3 top-3 rounded-full bg-[#FBF6EC]/95 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#A6402A]">
@@ -855,9 +880,10 @@ function FoodCard({ item }: { item: FoodItem }) {
       preparationTime: 15,
     })
   }
-  className="rounded-full bg-[#201A16] px-4 py-2 text-xs font-semibold text-[#FBF6EC] transition-colors hover:bg-[#A6402A]"
+  disabled={!restaurantOpen}
+  className="rounded-full bg-[#201A16] px-4 py-2 text-xs font-semibold text-[#FBF6EC] transition-colors hover:bg-[#A6402A] disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500 disabled:hover:bg-gray-300"
 >
-  + Add
+  {restaurantOpen ? "+ Add" : "Closed"}
 </button>
         </div>
       </div>
@@ -865,7 +891,13 @@ function FoodCard({ item }: { item: FoodItem }) {
   );
 }
 
-function PopularDishes({ foodItems }: { foodItems: FoodItem[] }) {
+function PopularDishes({
+  foodItems,
+  restaurantOpen,
+}: {
+  foodItems: FoodItem[];
+  restaurantOpen: boolean;
+}) {
   return (
     <section className="mx-auto max-w-7xl px-5 pt-24 sm:px-8 sm:pt-32">
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
@@ -882,7 +914,11 @@ function PopularDishes({ foodItems }: { foodItems: FoodItem[] }) {
 
       <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 sm:mt-12 lg:grid-cols-3">
         {foodItems.map((item) => (
-          <FoodCard key={item.id} item={item} />
+          <FoodCard
+          key={item.id}
+          item={item}
+          restaurantOpen={restaurantOpen}
+        />
         ))}
       </div>
     </section>
@@ -1165,10 +1201,52 @@ function Footer() {
 /* -------------------------------------------------------------------------
  * Page
  * ---------------------------------------------------------------------- */
+function formatRestaurantTime(time: string) {
+  const [hourString, minuteString] = time.split(":");
+
+  const hour = Number(hourString);
+  const minute = Number(minuteString);
+
+  const period = hour >= 12 ? "PM" : "AM";
+  const displayHour = hour % 12 || 12;
+
+  return `${displayHour}:${minute.toString().padStart(2, "0")} ${period}`;
+}
 
 export default function Home() {
 
   const [categories, setCategories] = useState<Category[]>([]);
+  const [restaurantStatus, setRestaurantStatus] = useState({
+    isOpen: true,
+    hours: "10:00 AM – 11:00 PM",
+    deliveryTime: "30–45 min delivery",
+    paymentNote: "Cash on Delivery",
+  });
+  useEffect(() => {
+    async function loadRestaurantStatus() {
+      try {
+        const response = await fetch("/api/restaurant", {
+          cache: "no-store",
+        });
+  
+        const data = await response.json();
+  
+        if (response.ok) {
+          setRestaurantStatus((previous) => ({
+            ...previous,
+            isOpen: data.isOpen,
+            hours: `${formatRestaurantTime(data.openingTime)} – ${formatRestaurantTime(
+              data.closingTime
+            )}`,
+          }));
+        }
+      } catch (error) {
+        console.error("Failed to load restaurant status:", error);
+      }
+    }
+  
+    loadRestaurantStatus();
+  }, []);
 
 useEffect(() => {
   async function fetchCategories() {
@@ -1255,10 +1333,32 @@ useEffect(() => {
       className={`${display.variable} ${body.variable} min-h-screen bg-[#FBF6EC] font-[family-name:var(--font-body)] text-[#201A16]`}
     >
       <Navbar />
+      {!restaurantStatus.isOpen && (
+  <div className="mx-auto max-w-7xl px-5 pt-6 sm:px-8">
+    <div className="flex items-center gap-4 rounded-2xl border border-gray-200 bg-gray-100 px-5 py-4">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-200 text-gray-500">
+        ×
+      </div>
+
+      <div>
+        <p className="font-semibold text-gray-600">
+          Restaurant is currently closed
+        </p>
+
+        <p className="mt-0.5 text-sm text-gray-500">
+          We are not accepting orders right now. Please check back later.
+        </p>
+      </div>
+    </div>
+  </div>
+)}
       <Hero />
-      <RestaurantStatusBar />
+      <RestaurantStatusBar restaurantStatus={restaurantStatus} />
       <Categories categories={categories}/>
-      <PopularDishes foodItems={foodItems} />
+      <PopularDishes
+  foodItems={foodItems}
+  restaurantOpen={restaurantStatus.isOpen}
+/>
       <PromoBanner />
       <WhyChooseUs />
       <Testimonials />

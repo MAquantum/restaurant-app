@@ -37,7 +37,7 @@ const [selectedAddressId, setSelectedAddressId] =
   useState<string | null>(null);
 const [addingNewAddress, setAddingNewAddress] =
   useState(false);
-  const deliveryCharge = subtotal >= 499 ? 0 : 40;
+  const deliveryCharge = subtotal >= 200 ? 0 : 15;
   const total = subtotal + deliveryCharge;
   useEffect(() => {
     async function loadAddresses() {

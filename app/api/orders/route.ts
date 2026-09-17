@@ -26,18 +26,30 @@ export async function POST(request: Request) {
   try {
     const user = await requireAuth();
 
-    if (!user) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Authentication required",
-        },
-        { status: 401 }
-      );
-    }
+if (!user) {
+  return NextResponse.json(
+    {
+      success: false,
+      error: "Authentication required",
+    },
+    { status: 401 }
+  );
+}
 
-    const body =
-      (await request.json()) as CreateOrderBody;
+const restaurant = await prisma.restaurant.findFirst();
+
+if (restaurant && !restaurant.isOpen) {
+  return NextResponse.json(
+    {
+      success: false,
+      error: "Restaurant is currently closed. Please try again later.",
+    },
+    { status: 403 }
+  );
+}
+
+const body =
+  (await request.json()) as CreateOrderBody;
 
     const { addressId, address, items } = body;
 
@@ -185,7 +197,7 @@ export async function POST(request: Request) {
     });
 
     const deliveryCharge =
-      subtotal >= 499 ? 0 : 40;
+      subtotal >= 200 ? 0 : 15;
 
     const totalAmount =
       subtotal + deliveryCharge;
